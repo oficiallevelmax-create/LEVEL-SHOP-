@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Level Max — Tienda de Recargas</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-soft: #dbeafe;
+      --line: #e2e8f0;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding-bottom: 88px;
+    }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(10px);
+      padding: 10px 12px; border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 980px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .logo-pill {
+      display: flex; align-items: center; gap: 8px;
+      background: #fff; border: 1px solid var(--line); border-radius: 999px;
+      padding: 6px 12px; font-weight: 900; font-size: 0.92rem; color: var(--blue);
+      box-shadow: 0 2px 8px rgba(15,23,42,0.05);
+    }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .icon-btn {
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+      border-radius: 12px; padding: 7px 10px; font-size: 0.78rem; font-weight: 800;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .icon-btn.primary { background: var(--blue-soft); color: var(--blue); border-color: #bfdbfe; }
+
+    .container { max-width: 980px; margin: 0 auto; padding: 12px; }
+
+    .notice-bar {
+      background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412;
+      border-radius: 12px; padding: 9px 12px; font-size: 0.8rem; font-weight: 700;
+      margin-bottom: 12px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+
+    .cat-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .cat-tab {
+      background: #fff; border: 1px solid var(--line); border-radius: 14px;
+      padding: 10px 8px; font-weight: 800; font-size: 0.84rem; cursor: pointer; color: var(--ink);
+    }
+    .cat-tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;
+    }
+    .section-title { font-size: 1.05rem; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+    .count-badge { background: var(--blue-soft); color: var(--blue); padding: 2px 9px; border-radius: 999px; font-size: 0.8rem; }
+    .filter-pills { display: flex; gap: 6px; }
+    .pill-btn {
+      border: 1px solid var(--line); background: #fff; color: var(--muted);
+      border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; font-weight: 800; cursor: pointer;
+    }
+    .pill-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .games-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    @media (min-width: 720px) { .games-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+    .game-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      overflow: hidden; box-shadow: 0 3px 12px rgba(15,23,42,0.05);
+      cursor: pointer; text-align: left; position: relative;
+    }
+    .game-banner { width: 100%; height: 108px; object-fit: cover; display: block; background: #0f172a; }
+    .fav-btn {
+      position: absolute; top: 8px; right: 8px;
+      width: 30px; height: 30px; border-radius: 999px; border: none;
+      background: rgba(15,23,42,0.58); color: #fff; font-weight: 900; cursor: pointer;
+    }
+    .fav-btn.active { background: #f59e0b; color: #fff; }
+    .game-footer {
+      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between;
+      font-weight: 800; font-size: 0.9rem;
+    }
+    .game-footer span.brand-mark { color: var(--blue); font-weight: 900; margin-right: 5px; }
+
+    .box-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 13px; margin-bottom: 11px; box-shadow: 0 2px 10px rgba(15,23,42,0.04);
+    }
+    .box-label { font-size: 0.84rem; font-weight: 800; color: var(--muted); margin-bottom: 8px; }
+    .chips-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      border: 1px solid var(--line); background: #f8fafc; color: var(--ink);
+      border-radius: 12px; padding: 8px 12px; font-weight: 800; font-size: 0.84rem; cursor: pointer;
+    }
+    .chip.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .id-row { display: flex; gap: 8px; }
+    input[type="text"], input[type="password"], input[type="file"], select, textarea {
+      width: 100%; border: 1px solid var(--line); border-radius: 12px;
+      padding: 10px 12px; font-size: 0.92rem; background: #f8fafc; color: var(--ink);
+    }
+    .id-row input { flex: 1; }
+    .paste-btn {
+      border: 1px solid #bfdbfe; background: var(--blue-soft); color: var(--blue);
+      border-radius: 12px; padding: 0 14px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+
+    .subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+    .subtab {
+      white-space: nowrap; border: 1px solid var(--line); background: #fff;
+      border-radius: 12px; padding: 9px 13px; font-weight: 800; font-size: 0.84rem; cursor: pointer;
+    }
+    .subtab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .pkgs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    @media (min-width: 720px) { .pkgs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+    .pkg-card {
+      background: #fff; border: 2px solid var(--line); border-radius: var(--radius);
+      padding: 14px 10px; text-align: center; cursor: pointer;
+    }
+    .pkg-card.active { border-color: var(--blue); background: #eff6ff; }
+    .pkg-gem { font-size: 1.45rem; margin-bottom: 4px; }
+    .pkg-amount { font-size: 1.2rem; font-weight: 900; color: var(--ink); }
+    .pkg-unit { font-size: 0.8rem; color: var(--muted); font-weight: 700; margin-bottom: 8px; }
+    .pkg-price-btn {
+      display: inline-block; background: var(--blue); color: #fff;
+      border-radius: 10px; padding: 6px 14px; font-weight: 900; font-size: 0.9rem;
+    }
+
+    .pay-info {
+      background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px;
+      padding: 10px 12px; margin-top: 10px; display: flex; justify-content: space-between;
+      align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .pay-info code { color: var(--blue); font-weight: 800; word-break: break-all; }
+
+    .btn-main {
+      width: 100%; border: none; border-radius: 14px; padding: 12px 16px;
+      background: var(--blue); color: #fff; font-weight: 900; font-size: 0.94rem; cursor: pointer;
+    }
+    .btn-main:hover { background: var(--blue-dark); }
+    .btn-sec {
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+      border-radius: 12px; padding: 10px 13px; font-weight: 800; cursor: pointer; font-size: 0.85rem;
+    }
+    .err { color: #dc2626; font-size: 0.84rem; font-weight: 800; margin-top: 8px; display: none; }
+    .ok { color: #15803d; font-size: 0.84rem; font-weight: 800; margin-top: 8px; display: none; }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .admin-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 12px; }
+    .admin-row {
+      border: 1px solid var(--line); border-radius: 12px; padding: 10px;
+      margin-top: 8px; background: #f8fafc; display: grid; gap: 8px;
+    }
+    @media (min-width: 720px) {
+      .admin-row.pkg-edit { grid-template-columns: 1.4fr 1fr 0.9fr auto; align-items: center; }
+    }
+    .order-card {
+      background: #fff; border: 1px solid var(--line); border-radius: 14px;
+      padding: 12px; margin-top: 10px;
+    }
+    .order-card img { max-width: 180px; border-radius: 10px; margin-top: 8px; display: block; }
+
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      background: #fff; border-top: 1px solid var(--line); padding: 6px 8px;
+    }
+    .bottom-nav-inner {
+      max-width: 980px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    }
+    .nav-btn {
+      border: none; background: transparent; color: var(--muted);
+      border-radius: 12px; padding: 7px 4px; font-size: 0.76rem; font-weight: 800; cursor: pointer;
+    }
+    .nav-btn.active { background: var(--blue-soft); color: var(--blue); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="logo-pill">⚡ LEVEL MAX</div>
+      <div class="top-actions">
+        <a class="icon-btn primary" id="wa-top" href="#" target="_blank" rel="noopener">WA</a>
+        <button class="icon-btn" type="button" onclick="openScreen('admin')">Admin</button>
+        <button class="icon-btn primary" type="button" onclick="openScreen('checkout')">Wallet</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="notice-bar">
+      <span>Atención manual: 5–15 min · Sin reembolsos por ID incorrecto</span>
+      <span id="support-label">Soporte: +53 63233303</span>
+    </div>
+
+    <!-- INICIO / CATÁLOGO -->
+    <section class="screen active" id="screen-home">
+      <div class="cat-tabs">
+        <button class="cat-tab active" data-cat="juegos" onclick="setCategory('juegos')">Juegos &gt;</button>
+        <button class="cat-tab" data-cat="gift" onclick="setCategory('gift')">Gift Cards</button>
+        <button class="cat-tab" data-cat="servicios" onclick="setCategory('servicios')">Servicios</button>
+      </div>
+
+      <div class="section-head">
+        <div class="section-title">
+          <span id="cat-title">Juegos</span>
+          <span class="count-badge" id="cat-count">0</span>
+        </div>
+        <div class="filter-pills">
+          <button class="pill-btn active" id="btn-all" onclick="setFavFilter(false)">Todos</button>
+          <button class="pill-btn" id="btn-fav" onclick="setFavFilter(true)">Favoritos</button>
+        </div>
+      </div>
+
+      <div class="games-grid" id="games-grid"></div>
+    </section>
+
+    <!-- TIENDA DEL JUEGO -->
+    <section class="screen" id="screen-game">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+        <button class="icon-btn" type="button" onclick="openScreen('home')">&lt; Catálogo</button>
+        <strong id="game-title-top">Free Fire</strong>
+        <span class="icon-btn primary">Manual</span>
+      </div>
+
+      <div class="box-card">
+        <div class="box-label">Región</div>
+        <div class="chips-row" id="region-chips"></div>
+      </div>
+
+      <div class="box-card">
+        <div class="box-label">Player ID (sin contraseña)</div>
+        <div class="id-row">
+          <input type="text" id="player-id" placeholder="Introduce tu ID" autocomplete="off" />
+          <button class="paste-btn" type="button" onclick="pasteId()">Pegar</button>
+        </div>
+        <div class="err" id="err-id">Escribe tu Player ID antes de continuar.</div>
+      </div>
+
+      <div class="box-card">
+        <div class="box-label">Método de pago</div>
+        <div class="chips-row" id="pay-chips"></div>
+        <div class="pay-info">
+          <code id="pay-address">—</code>
+          <button class="icon-btn" type="button" onclick="copyPay()">Copiar</button>
+        </div>
+      </div>
+
+      <div class="subtabs" id="pkg-tabs"></div>
+      <div class="pkgs-grid" id="pkgs-grid"></div>
+
+      <div class="box-card" style="margin-top:12px;">
+        <div class="box-label">Comprobante de pago (captura)</div>
+        <input type="file" id="receipt-input" accept="image/*" />
+        <div class="err" id="err-receipt">Sube la captura del comprobante para registrar el pedido.</div>
+        <div style="margin-top:12px;">
+          <button class="btn-main" type="button" onclick="submitOrder()">Registrar pedido seleccionado</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ÓRDENES -->
+    <section class="screen" id="screen-orders">
+      <div class="box-card">
+        <h2 style="font-size:1.1rem; margin-bottom:4px;">Mis órdenes (este dispositivo)</h2>
+        <div style="color:var(--muted); font-size:0.84rem;">Historial local de pedidos manuales.</div>
+        <div id="orders-list"></div>
+      </div>
+    </section>
+
+    <!-- WALLET / RESUMEN -->
+    <section class="screen" id="screen-checkout">
+      <div class="box-card">
+        <h2 style="font-size:1.1rem; margin-bottom:6px;">Resumen rápido</h2>
+        <div id="checkout-summary" style="font-size:0.9rem; color:var(--muted);">Selecciona un juego y paquete.</div>
+        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-sec" type="button" onclick="openScreen('game')">Volver al paquete</button>
+          <a class="icon-btn primary" id="wa-checkout" href="#" target="_blank" rel="noopener">Enviar duda a WhatsApp</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- PERFIL -->
+    <section class="screen" id="screen-profile">
+      <div class="box-card">
+        <h2 style="font-size:1.1rem; margin-bottom:6px;">Level Max · Soporte</h2>
+        <div id="profile-details" style="font-size:0.9rem; color:var(--muted); line-height:1.6;"></div>
+      </div>
+    </section>
+
+    <!-- PANEL ADMIN EDITABLE -->
+    <section class="screen" id="screen-admin">
+      <div class="box-card">
+        <h2 style="font-size:1.15rem; margin-bottom:4px;">Panel Admin — Level Max</h2>
+        <div style="color:var(--muted); font-size:0.82rem;">Cambios guardados en este navegador (filtro con PIN básico).</div>
+
+        <div id="admin-login" style="margin-top:12px;">
+          <input type="password" id="admin-pin" placeholder="PIN por defecto: 1234" style="margin-bottom:8px;" />
+          <button class="btn-main" type="button" onclick="checkPin()">Entrar al panel</button>
+          <div class="err" id="err-pin">PIN incorrecto.</div>
+        </div>
+
+        <div id="admin-panel" style="display:none;">
+          <div class="admin-tabs">
+            <button class="chip active" data-atab="prices" onclick="setAdminTab('prices')">Precios y paquetes</button>
+            <button class="chip" data-atab="payments" onclick="setAdminTab('payments')">Datos de pago</button>
+            <button class="chip" data-atab="orders" onclick="setAdminTab('orders')">Pedidos</button>
+            <button class="chip" data-atab="backup" onclick="setAdminTab('backup')">Respaldo / PIN</button>
+          </div>
+
+          <div id="admin-tab-prices"></div>
+          <div id="admin-tab-payments" style="display:none;"></div>
+          <div id="admin-tab-orders" style="display:none;"></div>
+          <div id="admin-tab-backup" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-nav="home" onclick="openScreen('home')">Inicio</button>
+      <button class="nav-btn" data-nav="orders" onclick="openScreen('orders')">Órdenes</button>
+      <button class="nav-btn" data-nav="checkout" onclick="openScreen('checkout')">Wallet</button>
+      <button class="nav-btn" data-nav="profile" onclick="openScreen('profile')">Perfil</button>
+    </div>
+  </nav>
+
+  <script>
+    const DEFAULT_CONFIG = {
+      whatsapp: "5363233303",
+      pin: "1234",
+      regions: ["LATAM", "Brasil", "Europa", "Global"],
+      payments: [
+        { id: "usdt", name: "USDT BEP20", address: "PON_TU_WALLET_BEP20_AQUI" },
+        { id: "card", name: "Tarjeta / Transf.", address: "PON_TU_TARJETA_O_CUENTA_AQUI" },
+        { id: "saldo", name: "Saldo móvil", address: "PON_TU_NUMERO_SALDO_AQUI" }
+      ],
+      items: {
+        juegos: [
+          {
+            id: "ff", name: "Free Fire", c1: "#0ea5e9", c2: "#1d4ed8", tag: "FF",
+            tabs: {
+              "Diamantes": [
+                { amt: "110", unit: "Diamantes", price: "$1.20" },
+                { amt: "341", unit: "Diamantes", price: "$3.40" },
+                { amt: "572", unit: "Diamantes", price: "$5.50" },
+                { amt: "1166", unit: "Diamantes", price: "$10.80" },
+                { amt: "2398", unit: "Diamantes", price: "$21.50" },
+                { amt: "6160", unit: "Diamantes", price: "$54.00" }
+              ],
+              "Ofertas extra": [{ amt: "Pase Booyah", unit: "Oferta", price: "$3.50" }, { amt: "Tarjeta Semanal", unit: "Membresía", price: "$2.20" }],
+              "Paquete de nivel": [{ amt: "Tarjeta Mensual", unit: "Membresía", price: "$10.50" }]
+            }
+          },
+          { id: "bs", name: "Blood Strike", c1: "#ef4444", c2: "#991b1b", tag: "BS", tabs: { "Golds": [{ amt: "100", unit: "Golds", price: "$1.30" }, { amt: "530", unit: "Golds", price: "$6.20" }] } },
+          { id: "ml", name: "Mobile Legends", c1: "#8b5cf6", c2: "#4c1d95", tag: "ML", tabs: { "Diamantes": [{ amt: "86", unit: "Diamantes", price: "$1.60" }, { amt: "172", unit: "Diamantes", price: "$3.20" }] } },
+          { id: "ab", name: "Arena Breakout", c1: "#f59e0b", c2: "#92400e", tag: "AB", tabs: { "Bonds": [{ amt: "60", unit: "Bonds", price: "$1.20" }, { amt: "310", unit: "Bonds", price: "$5.60" }] } },
+          { id: "df", name: "Delta Force", c1: "#06b6d4", c2: "#0e7490", tag: "DF", tabs: { "Delta Coins": [{ amt: "120", unit: "Coins", price: "$1.80" }, { amt: "600", unit: "Coins", price: "$8.40" }] } },
+          { id: "codm", name: "Call of Duty Mobile", c1: "#2563eb", c2: "#1e3a8a", tag: "COD", tabs: { "CP": [{ amt: "80", unit: "CP", price: "$1.30" }, { amt: "420", unit: "CP", price: "$5.80" }] } },
+          { id: "rbx", name: "Roblox", c1: "#334155", c2: "#0f172a", tag: "RBX", tabs: { "Robux": [{ amt: "400", unit: "Robux", price: "$5.50" }, { amt: "800", unit: "Robux", price: "$10.80" }] } }
+        ],
+        gift: [
+          { id: "gc10", name: "Gift Card $10", c1: "#2563eb", c2: "#1d4ed8", tag: "GC", tabs: { "Códigos": [{ amt: "$10", unit: "Gift Card", price: "$11.00" }] } },
+          { id: "gc25", name: "Gift Card $25", c1: "#0284c7", c2: "#0369a1", tag: "GC", tabs: { "Códigos": [{ amt: "$25", unit: "Gift Card", price: "$27.00" }] } }
+        ],
+        servicios: [
+          { id: "srv1", name: "Recarga Manual VIP", c1: "#0f766e", c2: "#115e59", tag: "VIP", tabs: { "Soporte": [{ amt: "Prioridad", unit: "Servicio", price: "$1.00" }] } }
+        ]
+      }
+    };
+
+    function loadConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("lm_config") || "null");
+        return saved ? { ...DEFAULT_CONFIG, ...saved, items: saved.items || DEFAULT_CONFIG.items, payments: saved.payments || DEFAULT_CONFIG.payments } : structuredClone(DEFAULT_CONFIG);
+      } catch { return structuredClone(DEFAULT_CONFIG); }
+    }
+
+    let CONFIG = loadConfig();
+    let state = {
+      cat: "juegos",
+      onlyFav: false,
+      favs: JSON.parse(localStorage.getItem("lm_favs") || '["ff"]'),
+      game: CONFIG.items.juegos[0],
+      region: CONFIG.regions[0],
+      pay: CONFIG.payments[0],
+      tab: Object.keys(CONFIG.items.juegos[0].tabs)[0],
+      pkg: CONFIG.items.juegos[0].tabs[Object.keys(CONFIG.items.juegos[0].tabs)[0]][0],
+      receipt: "",
+      adminTab: "prices",
+      adminGameCat: "juegos",
+      adminGameIdx: 0
+    };
+
+    function saveConfig() {
+      localStorage.setItem("lm_config", JSON.stringify(CONFIG));
+      syncSupport();
+    }
+
+    function syncSupport() {
+      const wa = `https://wa.me/${CONFIG.whatsapp}?text=${encodeUR
